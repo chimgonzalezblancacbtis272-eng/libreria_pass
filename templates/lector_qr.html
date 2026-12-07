@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<style>
+/* LIBRERIA HONEY — lector QR en la paleta original */
+.qr-page{--wine:#240505;--wine2:#32100e;--wine3:#421616;--gold:#e6ad32;--gold2:#ffe1a8;--cream:#fff8e9;--muted:#c9af87;--line:rgba(230,173,50,.32);color:var(--cream)}
+.qr-shell{background:linear-gradient(145deg,#32100e,#260606 72%);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.qr-hero{padding:30px 32px 25px;text-align:center;border-bottom:1px solid rgba(230,173,50,.17);background:radial-gradient(ellipse at top,rgba(230,173,50,.10),transparent 65%)}
+.qr-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:30px;background:rgba(230,173,50,.16);border:1px solid rgba(230,173,50,.35);color:var(--gold2);font-size:.78rem;font-weight:700}
+.qr-heading{color:var(--gold2);font-size:clamp(1.7rem,3vw,2.45rem);font-weight:850;letter-spacing:-.035em;margin:14px 0 7px}
+.qr-subtitle{color:#c9af87;margin:0}
+.qr-content{padding:26px}
+.qr-column-title{color:var(--gold2);font-size:1.02rem;font-weight:800;margin-bottom:14px}
+.qr-card{height:100%;background:rgba(36,5,5,.48);border:1px solid rgba(230,173,50,.22);border-radius:18px;padding:20px}
+.qr-camera-frame{background:#180303;border:1px solid rgba(230,173,50,.22);border-radius:15px;padding:12px;min-height:270px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#qr-reader{width:100%;max-width:560px;margin:auto;border:0!important;color:var(--cream)!important}
+#qr-reader video{border-radius:10px}
+#qr-reader__dashboard_section_csr button,#qr-reader button{background:var(--gold)!important;color:#32100e!important;border:0!important;border-radius:9px!important;padding:7px 12px!important;font-weight:700!important}
+#qr-reader select{background:#fff8e9!important;color:#32100e!important;border-radius:8px!important;padding:6px!important}
+.qr-camera-placeholder{text-align:center;color:#c9af87;padding:32px 12px}
+.qr-camera-placeholder .camera-icon{font-size:2.6rem;display:block;margin-bottom:10px}
+.qr-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.qr-btn{border-radius:11px;padding:10px 17px;font-weight:750;transition:.18s}
+.qr-btn-gold{background:var(--gold);border:1px solid var(--gold);color:#32100e}
+.qr-btn-gold:hover{background:#f0c56e;border-color:#f0c56e;color:#240505}
+.qr-btn-outline{background:transparent;border:1px solid rgba(255,225,168,.48);color:var(--gold2)}
+.qr-btn-outline:hover{background:rgba(255,225,168,.1);color:#fff8e9}
+.qr-btn:disabled{opacity:.42;cursor:not-allowed}
+.qr-hint{font-size:.82rem;color:#a98c6d;line-height:1.5;margin:13px 0 0}
+.qr-input-label{display:block;color:var(--gold2);font-weight:700;font-size:.9rem;margin-bottom:8px}
+.qr-input{width:100%;border-radius:11px!important;padding:12px 14px!important;background:#fff8e9!important;color:#32100e!important;border:1px solid #e1c9ad!important}
+.qr-input:focus{box-shadow:0 0 0 .2rem rgba(230,173,50,.2)!important;border-color:var(--gold)!important}
+.qr-status{border-radius:12px;padding:13px 15px;font-size:.9rem;font-weight:650;margin-bottom:15px;border:1px solid transparent}
+.qr-status.neutral{background:rgba(255,225,168,.08);border-color:rgba(255,225,168,.2);color:#ffe1a8}
+.qr-status.info{background:rgba(93,143,170,.15);border-color:rgba(130,185,210,.3);color:#c6e8f4}
+.qr-status.success{background:#d5eadf;border-color:#9bc9ae;color:#174b35}
+.qr-status.danger{background:#f4d8d8;border-color:#d99a9a;color:#7a171d}
+.qr-status.warning{background:rgba(230,173,50,.13);border-color:rgba(230,173,50,.3);color:#ffe1a8}
+.qr-result{background:rgba(36,5,5,.48);border:1px solid rgba(230,173,50,.22);border-radius:17px;overflow:hidden}
+.qr-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;background:rgba(230,173,50,.07);border-bottom:1px solid rgba(230,173,50,.17)}
+.qr-result-title{color:var(--gold2);font-weight:800}
+.qr-clear{background:transparent;border:1px solid rgba(255,225,168,.4);border-radius:30px;color:var(--gold2);font-size:.78rem;padding:6px 11px;font-weight:700}
+.qr-clear:hover{background:rgba(255,225,168,.1)}
+.qr-empty{text-align:center;color:#b99b78;padding:35px 18px}
+.qr-empty-icon{font-size:2.2rem;margin-bottom:9px}
+.qr-result-body{padding:18px}
+.qr-validity{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;margin-bottom:17px}
+.qr-validity.valid{background:rgba(37,130,82,.18);border:1px solid rgba(94,190,137,.42)}
+.qr-validity.invalid{background:rgba(160,34,42,.2);border:1px solid rgba(222,104,104,.42)}
+.qr-validity-icon{font-size:1.55rem}
+.qr-state{font-size:.82rem;letter-spacing:.045em;font-weight:850}
+.qr-state.valid{color:#9fe0b8}.qr-state.invalid{color:#ffaaaa}
+.qr-state-sub{font-size:.78rem;color:#d0b99b;margin-top:3px}
+.qr-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 15px;margin-bottom:17px}
+.qr-info-item.full{grid-column:1/-1}
+.qr-data-label{color:#b99b78;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.qr-data-value{color:#fff0d3;font-size:.92rem;font-weight:700;overflow-wrap:anywhere}
+.qr-products-title{color:var(--gold2);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin:3px 0 6px}
+.qr-product{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,225,168,.12);color:#fff0d3}
+.qr-product:last-child{border-bottom:0}
+.qr-product-name{font-weight:700}.qr-product-meta{font-size:.77rem;color:#b99b78;margin-top:2px}
+.qr-product-price{font-weight:750;white-space:nowrap}
+.qr-total{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(230,173,50,.13);border:1px solid rgba(230,173,50,.25);border-radius:12px;padding:13px 14px;margin-top:13px;color:var(--gold2)}
+.qr-total strong:last-child{font-size:1.2rem}
+.qr-footnote{font-size:.76rem;color:#a98c6d;margin-top:12px}
+@media(max-width:767px){.qr-content{padding:15px}.qr-hero{padding:24px 16px}.qr-card{padding:15px}.qr-camera-frame{min-height:220px}.qr-info-grid{gap:11px}.qr-actions .qr-btn{flex:1}}
+</style>
+
+<div class="qr-page">
+  <section class="qr-shell">
+    <header class="qr-hero">
+      <span class="qr-eyebrow">🍯 Administración</span>
+      <h1 class="qr-heading">📷 Lector de códigos QR</h1>
+      <p class="qr-subtitle">Escanea el comprobante para validar la compra y consultar sus detalles.</p>
+    </header>
+
+    <div class="qr-content">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="qr-card">
+            <h2 class="qr-column-title">📸 Cámara lectora</h2>
+            <div class="qr-camera-frame">
+              <div id="qr-reader">
+                <div class="qr-camera-placeholder">
+                  <span class="camera-icon">📷</span>
+                  <strong>La cámara está lista</strong>
+                  <div class="small mt-2">Presiona “Iniciar cámara” para comenzar a escanear.</div>
+                </div>
+              </div>
+            </div>
+            <div class="qr-actions">
+              <button id="start-scan" class="qr-btn qr-btn-gold" type="button">▶ Iniciar cámara</button>
+              <button id="stop-scan" class="qr-btn qr-btn-outline" type="button" disabled>Ⅱ Detener cámara</button>
+            </div>
+            <p class="qr-hint">La cámara necesita permiso del navegador y que el sitio esté publicado con HTTPS (o abierto en localhost).</p>
+
+            <div class="mt-4 pt-3" style="border-top:1px solid rgba(230,173,50,.18)">
+              <form id="manual-form">
+                <label for="manual-token" class="qr-input-label">O pega el enlace del comprobante</label>
+                <input id="manual-token" class="form-control qr-input" placeholder="https://.../compra/comprobante/TOKEN" autocomplete="off">
+                <button class="qr-btn qr-btn-outline w-100 mt-2" type="submit">Comprobar QR</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="qr-card">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <h2 class="qr-column-title mb-0">📋 Resultado de lectura</h2>
+              <span id="camera-state" class="badge rounded-pill text-bg-secondary">Cámara detenida</span>
+            </div>
+            <div id="scan-status" class="qr-status neutral" role="status" aria-live="polite">
+              Esperando un código QR. Inicia la cámara o pega un enlace.
+            </div>
+            <div class="qr-result" aria-live="polite">
+              <div class="qr-result-head">
+                <span class="qr-result-title">Información de la compra</span>
+                <button id="clear-result" type="button" class="qr-clear">✕ Limpiar</button>
+              </div>
+              <div id="purchase-detail" class="qr-empty">
+                <div class="qr-empty-icon">🧾</div>
+                <strong>Sin lectura todavía</strong>
+                <div class="small mt-1">Los datos del comprador y su compra aparecerán aquí.</div>
+              </div>
+            </div>
+            <p class="qr-footnote">Cada código se acepta una sola vez. Después de la primera validación, los siguientes escaneos aparecerán como utilizados.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+(() => {
+  const statusBox = document.getElementById("scan-status");
+  const detail = document.getElementById("purchase-detail");
+  const cameraState = document.getElementById("camera-state");
+  const start = document.getElementById("start-scan");
+  const stop = document.getElementById("stop-scan");
+  const manual = document.getElementById("manual-form");
+  const input = document.getElementById("manual-token");
+  const clear = document.getElementById("clear-result");
+  let scanner = null, running = false, busy = false, lastToken = "", lastReadAt = 0;
+
+  function tokenFrom(value) {
+    const raw = String(value || "").trim();
+    try {
+      const url = new URL(raw, window.location.origin);
+      const match = url.pathname.match(/\/compra\/comprobante\/([^/?#]+)/);
+      if (match) return decodeURIComponent(match[1]);
+    } catch (_) {}
+    return raw;
+  }
+
+  function money(value) {
+    const amount = Number(value || 0);
+    return new Intl.NumberFormat("es-MX", {style:"currency", currency:"MXN"}).format(amount);
+  }
+
+  function date(value) {
+    if (!value) return "No disponible";
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return "No disponible";
+    return new Intl.DateTimeFormat("es-MX", {dateStyle:"medium", timeStyle:"short"}).format(parsed);
+  }
+
+  function setStatus(message, type) {
+    const tone = type === "success" ? "success" : type === "danger" ? "danger" : type === "info" ? "info" : "neutral";
+    statusBox.className = "qr-status " + tone;
+    statusBox.textContent = message;
+  }
+
+  function showEmpty() {
+    detail.className = "qr-empty";
+    detail.innerHTML = '<div class="qr-empty-icon">🧾</div><strong>Sin lectura todavía</strong><div class="small mt-1">Aquí aparecerá la información del comprador cuando se lea un QR.</div>';
+  }
+
+  function showPurchase(data) {
+    const compra = data.compra;
+    if (!compra) { showEmpty(); return; }
+    const valid = data.valido === true;
+    const products = Array.isArray(compra.productos) ? compra.productos : [];
+    const rows = products.length ? products.map(p => `
+      <div class="qr-product">
+        <div><div class="fw-semibold">${escapeHtml(p.nombre || "Artículo")}</div><div class="small text-secondary">Cantidad: ${Number(p.cantidad || 1)}</div></div>
+        <div class="text-end fw-semibold">${money(p.subtotal ?? p.precio)}</div>
+      </div>`).join("") : '<p class="small text-secondary">No hay productos registrados.</p>';
+
+    detail.className = "qr-result-body";
+    detail.innerHTML = `
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span style="font-size:1.6rem">${valid ? "✅" : "⛔"}</span>
+        <div><div class="qr-state ${valid ? "valid" : "invalid"}">${valid ? "QR VÁLIDO · PRIMER USO" : "QR INVÁLIDO · YA UTILIZADO"}</div>
+        <div class="small text-secondary">${valid ? "Compra aceptada. El QR quedó desactivado." : "Este código ya no puede volver a utilizarse."}</div></div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-12"><div class="qr-data-label">Folio de compra</div><div class="qr-data-value">${escapeHtml(compra.folio || "Sin folio")}</div></div>
+        <div class="col-12"><div class="qr-data-label">Comprador</div><div class="qr-data-value">${escapeHtml(compra.comprador || "Cliente")}</div>${compra.correo ? `<div class="small text-secondary">${escapeHtml(compra.correo)}</div>` : ""}</div>
+        <div class="col-6"><div class="qr-data-label">Fecha de compra</div><div class="qr-data-value">${date(compra.fecha)}</div></div>
+        <div class="col-6"><div class="qr-data-label">Estado de compra</div><div class="qr-data-value">${escapeHtml(compra.estado_compra || "Registrada")}</div></div>
+      </div>
+      <div class="qr-data-label mb-1">Artículos comprados</div>
+      ${rows}
+      <div class="qr-total d-flex justify-content-between align-items-center mt-3"><strong>Total pagado</strong><strong class="fs-5">${money(compra.total)}</strong></div>
+      <div class="mt-3"><div class="qr-data-label">Estado del código QR</div><div class="qr-data-value">${escapeHtml(compra.estado_qr || (valid ? "Válido (primer uso)" : "Ya utilizado / invalidado"))}</div></div>
+      ${compra.utilizado_en ? `<div class="mt-2"><div class="qr-data-label">Fecha de lectura / utilización</div><div class="qr-data-value">${date(compra.utilizado_en)}</div></div>` : ""}
+    `;
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    }[char]));
+  }
+
+  async function checkCode(value) {
+    if (busy) return;
+    const token = tokenFrom(value);
+    if (!token) return;
+    const now = Date.now();
+    if (token === lastToken && now - lastReadAt < 1800) return;
+    busy = true;
+    lastToken = token;
+    lastReadAt = now;
+    setStatus("Comprobando código con el servidor…", "info");
+    try {
+      const response = await fetch(`/admin/api/qr/${encodeURIComponent(token)}`, {
+        method: "POST",
+        headers: {"Accept":"application/json"},
+        credentials: "same-origin"
+      });
+      const data = await response.json();
+      showPurchase(data);
+      setStatus(data.mensaje || "No fue posible comprobar el código.", data.valido ? "success" : "danger");
+      if (navigator.vibrate) navigator.vibrate(data.valido ? 100 : [100, 50, 100]);
+    } catch (_) {
+      setStatus("No se pudo consultar el servidor. Revisa tu conexión e inténtalo otra vez.", "danger");
+    } finally {
+      window.setTimeout(() => { busy = false; }, 900);
+    }
+  }
+
+  start.addEventListener("click", async () => {
+    if (!window.Html5Qrcode) {
+      setStatus("No se pudo cargar el lector QR. Comprueba tu conexión e inténtalo de nuevo.", "danger");
+      return;
+    }
+    try {
+      if (!scanner) {
+        document.getElementById("qr-reader").innerHTML = "";
+        scanner = new Html5Qrcode("qr-reader");
+      }
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 240, height: 240 } },
+        decoded => checkCode(decoded),
+        () => {}
+      );
+      running = true;
+      start.disabled = true;
+      stop.disabled = false;
+      cameraState.className = "badge rounded-pill text-bg-success";
+      cameraState.textContent = "Cámara activa";
+      setStatus("Cámara activa. Coloca un código QR dentro del recuadro.", "info");
+    } catch (_) {
+      setStatus("No se pudo iniciar la cámara. Permite el acceso y utiliza HTTPS o localhost.", "danger");
+    }
+  });
+
+  stop.addEventListener("click", async () => {
+    if (scanner && running) {
+      try { await scanner.stop(); } catch (_) {}
+      running = false;
+    }
+    start.disabled = false;
+    stop.disabled = true;
+    cameraState.className = "badge rounded-pill text-bg-secondary";
+    cameraState.textContent = "Cámara detenida";
+    setStatus("Cámara detenida. Puedes volver a iniciarla cuando quieras.", "secondary");
+  });
+
+  manual.addEventListener("submit", event => {
+    event.preventDefault();
+    checkCode(input.value);
+  });
+
+  clear.addEventListener("click", () => {
+    showEmpty();
+    input.value = "";
+    lastToken = "";
+    lastReadAt = 0;
+    setStatus(running ? "Listo para leer otro código QR." : "Resultado limpiado. Inicia la cámara o pega otro enlace.", "secondary");
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (scanner && running) scanner.stop().catch(() => {});
+  });
+})();
+</script>
+{% endblock %}
